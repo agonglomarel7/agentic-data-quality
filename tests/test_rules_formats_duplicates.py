@@ -276,20 +276,22 @@ def actual_tuples(violations: list[Violation]) -> set[tuple[str, Any, Any, Any]]
     ],
 )
 def test_engine_matches_expected_anomalies_for_implemented_rules(
-    relative: str, source: str
+    relative: str, source: str, references: dict[str, frozenset[str]]
 ) -> None:
     contracts = load_contracts(REPO_ROOT / "config" / "sources")
     report = json.loads((SAMPLES / "expected" / "anomalies.json").read_text(encoding="utf-8"))
     result = ingest_csv(SAMPLES / relative, contracts[source])
     # Sans historique : DUP-002 ne porte que sur les doublons à l'intérieur du fichier.
-    violations = run_rules(result, contracts[source], known_keys=None)
+    violations = run_rules(result, contracts[source], known_keys=None, references=references)
     assert actual_tuples(violations) == expected_tuples(report, relative)
 
 
-def test_history_detects_order_already_accepted_on_a_previous_day() -> None:
+def test_history_detects_order_already_accepted_on_a_previous_day(
+    references: dict[str, frozenset[str]],
+) -> None:
     """Une commande déjà acceptée la veille est signalée par DUP-002 (historique)."""
     contracts = load_contracts(REPO_ROOT / "config" / "sources")
     result = ingest_csv(SAMPLES / "clean" / "orders.csv", contracts["orders"])
     known = {encode_key(["ORD-000001"])}
-    violations = run_rules(result, contracts["orders"], known_keys=known)
+    violations = run_rules(result, contracts["orders"], known_keys=known, references=references)
     assert [(v.rule_id, v.line, v.value) for v in violations] == [("DUP-002", 2, "ORD-000001")]

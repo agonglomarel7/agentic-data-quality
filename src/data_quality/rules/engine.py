@@ -6,11 +6,18 @@ stable : deux exécutions sur les mêmes données donnent exactement la même li
 
 from __future__ import annotations
 
-from collections.abc import Collection
+from collections.abc import Collection, Mapping
 
 from data_quality.ingestion import IngestionResult
 from data_quality.models import SourceContract
 from data_quality.rules.base import Violation
+from data_quality.rules.business import (
+    check_delivery_order,
+    check_price_bounds,
+    check_quantity,
+    check_references,
+    check_totals,
+)
 from data_quality.rules.duplicates import (
     check_exact_duplicates,
     check_history_duplicates,
@@ -25,12 +32,13 @@ def run_rules(
     result: IngestionResult,
     contract: SourceContract,
     known_keys: Collection[str] | None = None,
+    references: Mapping[str, Collection[str]] | None = None,
 ) -> list[Violation]:
-    """Exécute les règles disponibles et renvoie les anomalies triées.
+    """Exécute toutes les règles et renvoie les anomalies triées.
 
-    ``known_keys`` contient les clés déjà présentes dans l'historique des fichiers
-    acceptés ; sans lui, DUP-002 ne compare pas à l'historique.
-    Les règles BUS-* s'ajouteront ici à l'étape 8, sans changer l'appelant.
+    ``known_keys`` : clés déjà présentes dans l'historique des fichiers acceptés.
+    ``references`` : valeurs de clé des référentiels cités par le contrat (BUS-004, BUS-005).
+    Si le contrat cite un référentiel absent de ce mapping, une erreur est levée.
     """
     frame = result.frame
 
@@ -49,6 +57,11 @@ def run_rules(
         *exact,
         *in_file,
         *history,
+        *check_quantity(frame, contract),
+        *check_totals(frame, contract),
+        *check_delivery_order(frame, contract),
+        *check_references(frame, contract, references or {}),
+        *check_price_bounds(frame, contract),
     ]
     # Tri par ligne (anomalies de fichier en premier), puis règle, puis colonne.
     return sorted(violations, key=lambda v: (v.line or 0, v.rule_id, v.column or ""))

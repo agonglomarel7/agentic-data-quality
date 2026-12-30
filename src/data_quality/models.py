@@ -49,6 +49,31 @@ class ColumnSpec(BaseModel):
         return self
 
 
+class BusinessRoles(BaseModel):
+    """Colonnes jouant un rôle métier : elles activent les règles BUS-* correspondantes."""
+
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    # Chaque rôle est facultatif : une règle sans colonne déclarée n'est pas exécutée.
+    quantity: str | None = None
+    unit_price: str | None = None
+    total: str | None = None
+    order_date: str | None = None
+    delivery_date: str | None = None
+
+
+class ReferenceSpec(BaseModel):
+    """Lien vers un référentiel : la colonne doit exister dans la clé de la source citée."""
+
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    column: str = Field(min_length=1)
+    # Nom de la source référentielle, telle qu'indiquée dans son contrat.
+    source: str = Field(min_length=1)
+    # BUS-004 pour un client, BUS-005 pour un produit : le choix est explicite dans le contrat.
+    rule_id: Literal["BUS-004", "BUS-005"]
+
+
 class SourceContract(BaseModel):
     """Contrat complet d'une source : format du fichier, clé métier et colonnes."""
 
@@ -65,6 +90,10 @@ class SourceContract(BaseModel):
     # Désactivé par défaut : un référentiel renvoyé en entier serait sinon rejeté chaque jour.
     check_history: bool = False
     columns: list[ColumnSpec] = Field(min_length=1)
+    # Colonnes à rôle métier (quantité, montant, dates...), pour les règles BUS-*.
+    business: BusinessRoles = Field(default_factory=BusinessRoles)
+    # Liens vers les référentiels, pour BUS-004 et BUS-005.
+    references: list[ReferenceSpec] = Field(default_factory=list)
 
     @field_validator("encoding")
     @classmethod
@@ -83,6 +112,23 @@ class SourceContract(BaseModel):
         duplicates = sorted({name for name in names if names.count(name) > 1})
         if duplicates:
             raise ValueError(f"colonnes en double : {', '.join(duplicates)}")
+
+        # Toute colonne citée par un rôle ou une référence doit exister dans le contrat.
+        cited = {
+            name
+            for name in (
+                self.business.quantity,
+                self.business.unit_price,
+                self.business.total,
+                self.business.order_date,
+                self.business.delivery_date,
+                *(reference.column for reference in self.references),
+            )
+            if name is not None
+        }
+        unknown_cited = sorted(name for name in cited if name not in names)
+        if unknown_cited:
+            raise ValueError(f"colonnes citées absentes du contrat : {', '.join(unknown_cited)}")
 
         unknown_key = [name for name in self.key if name not in names]
         if unknown_key:

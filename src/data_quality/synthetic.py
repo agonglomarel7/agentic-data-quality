@@ -26,6 +26,8 @@ from decimal import Decimal
 from pathlib import Path
 from typing import Any, Final
 
+from data_quality.rules.base import RULE_SEVERITY
+
 DEFAULT_SEED: Final = 42
 DEFAULT_ORDER_COUNT: Final = 2000
 MIN_ORDER_COUNT: Final = 100
@@ -46,24 +48,8 @@ ORDER_COLUMNS: Final = [
     "delivery_date",
 ]
 
-# Sévérité de chaque règle, telle que définie dans docs/requirements.md (section 5.3).
-SEVERITY: Final[dict[str, str]] = {
-    "SCH-001": "error",
-    "SCH-002": "error",
-    "MIS-001": "error",
-    "MIS-002": "warning",
-    "DUP-001": "error",
-    "DUP-002": "error",
-    "FMT-001": "error",
-    "FMT-002": "error",
-    "FMT-003": "warning",
-    "BUS-001": "error",
-    "BUS-002": "error",
-    "BUS-003": "error",
-    "BUS-004": "error",
-    "BUS-005": "error",
-    "BUS-006": "warning",
-}
+# Sévérités : une seule source de vérité, partagée avec les règles de qualité.
+SEVERITY: Final = RULE_SEVERITY
 
 FIRST_NAMES: Final = [
     "Amelie",

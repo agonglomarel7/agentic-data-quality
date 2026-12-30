@@ -154,6 +154,8 @@ Ces précisions s'appliquent à toutes les règles ; elles évitent de signaler 
 - **Bornes par défaut de `BUS-006`** : 1,00 € à 5 000,00 € pour le prix unitaire. Elles sont modifiables dans la configuration.
 - **Numéro de ligne** : ligne physique du fichier, l'en-tête étant la ligne 1.
 - **Jeu de référence** : les fichiers fictifs et la liste des anomalies attendues sont générés et stockés dans `data/samples/`.
+- **SCH-002 contre FMT-002** : `SCH-002` ne porte que sur une valeur qui n'a pas du tout la forme d'un nombre (par exemple `abc` ou `n/a`) dans une colonne `integer` ou `decimal`. Une valeur qui ressemble à un nombre mal écrit (par exemple `12,50` ou `1 000`) relève de `FMT-002`, pas de `SCH-002`.
+- **Colonne facultative absente** : elle ne produit aucune anomalie. Seule une colonne obligatoire absente produit `SCH-001`.
 
 ## 6. Parcours utilisateur principaux
 

@@ -1,0 +1,18 @@
+# Contrat de la source « clients ».
+name: customers
+description: Référentiel clients
+encoding: utf-8
+separator: ","
+key: [customer_id]
+columns:
+  - name: customer_id
+    type: string
+  - name: name
+    type: string
+  - name: email
+    type: email
+    # Facultatif : une adresse absente produit un avertissement (MIS-002).
+    required: false
+  - name: country
+    type: string
+    required: false

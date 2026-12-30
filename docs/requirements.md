@@ -145,6 +145,16 @@ Devise : euro (€), séparateur décimal `.`, dates au format ISO 8601 (`AAAA-M
 
 Les identifiants de règles sont stables : un identifiant ne change jamais de sens.
 
+### 5.4 Précisions d'interprétation
+
+Ces précisions s'appliquent à toutes les règles ; elles évitent de signaler deux fois une même cause.
+
+- **Doublon exact** : une ligne identique à une autre est signalée par `DUP-001` uniquement, pas aussi par `DUP-002`.
+- **Valeur vide ou invalide** : une règle qui dépend d'une valeur n'est pas évaluée si cette valeur est vide ou invalide. Elle est signalée par `MIS-001`, `FMT-001` ou `SCH-002` à la place. Exemples : `BUS-004` ignore un `customer_id` vide ; `BUS-002` et `BUS-006` ignorent un montant mal formé ; `BUS-003` ignore une date invalide.
+- **Bornes par défaut de `BUS-006`** : 1,00 € à 5 000,00 € pour le prix unitaire. Elles sont modifiables dans la configuration.
+- **Numéro de ligne** : ligne physique du fichier, l'en-tête étant la ligne 1.
+- **Jeu de référence** : les fichiers fictifs et la liste des anomalies attendues sont générés et stockés dans `data/samples/`.
+
 ## 6. Parcours utilisateur principaux
 
 1. **Contrôle en CLI** : `dq check <fichier> --source orders` produit le rapport JSON et HTML, puis renvoie le code de sortie.

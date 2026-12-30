@@ -1,0 +1,178 @@
+{
+  "seed": 42,
+  "order_count": 2000,
+  "files": {
+    "clean/customers.csv": {
+      "dataset": "customers",
+      "anomalies": []
+    },
+    "clean/products.csv": {
+      "dataset": "products",
+      "anomalies": []
+    },
+    "clean/orders.csv": {
+      "dataset": "orders",
+      "anomalies": []
+    },
+    "dirty/customers.csv": {
+      "dataset": "customers",
+      "anomalies": [
+        {
+          "rule_id": "MIS-001",
+          "severity": "error",
+          "line": 56,
+          "column": "name",
+          "value": ""
+        },
+        {
+          "rule_id": "FMT-003",
+          "severity": "warning",
+          "line": 163,
+          "column": "email",
+          "value": "jean.dupont(at)example"
+        },
+        {
+          "rule_id": "DUP-002",
+          "severity": "error",
+          "line": 202,
+          "column": "customer_id",
+          "value": "CUS-0150"
+        }
+      ]
+    },
+    "dirty/products.csv": {
+      "dataset": "products",
+      "anomalies": [
+        {
+          "rule_id": "MIS-001",
+          "severity": "error",
+          "line": 20,
+          "column": "label",
+          "value": ""
+        },
+        {
+          "rule_id": "SCH-002",
+          "severity": "error",
+          "line": 34,
+          "column": "unit_price",
+          "value": "n/a"
+        }
+      ]
+    },
+    "dirty/orders.csv": {
+      "dataset": "orders",
+      "anomalies": [
+        {
+          "rule_id": "MIS-001",
+          "severity": "error",
+          "line": 95,
+          "column": "customer_id",
+          "value": ""
+        },
+        {
+          "rule_id": "BUS-001",
+          "severity": "error",
+          "line": 145,
+          "column": "quantity",
+          "value": "0"
+        },
+        {
+          "rule_id": "BUS-002",
+          "severity": "error",
+          "line": 185,
+          "column": "total_amount",
+          "value": "29951.60"
+        },
+        {
+          "rule_id": "BUS-005",
+          "severity": "error",
+          "line": 253,
+          "column": "product_id",
+          "value": "PRD-999"
+        },
+        {
+          "rule_id": "MIS-002",
+          "severity": "warning",
+          "line": 332,
+          "column": "delivery_date",
+          "value": ""
+        },
+        {
+          "rule_id": "BUS-001",
+          "severity": "error",
+          "line": 617,
+          "column": "quantity",
+          "value": "-3"
+        },
+        {
+          "rule_id": "BUS-003",
+          "severity": "error",
+          "line": 811,
+          "column": "delivery_date",
+          "value": "2026-06-24"
+        },
+        {
+          "rule_id": "FMT-002",
+          "severity": "error",
+          "line": 1095,
+          "column": "unit_price",
+          "value": "2042,98"
+        },
+        {
+          "rule_id": "SCH-002",
+          "severity": "error",
+          "line": 1155,
+          "column": "quantity",
+          "value": "abc"
+        },
+        {
+          "rule_id": "BUS-004",
+          "severity": "error",
+          "line": 1432,
+          "column": "customer_id",
+          "value": "CUS-9999"
+        },
+        {
+          "rule_id": "FMT-001",
+          "severity": "error",
+          "line": 1515,
+          "column": "order_date",
+          "value": "31/02/2026"
+        },
+        {
+          "rule_id": "BUS-006",
+          "severity": "warning",
+          "line": 1702,
+          "column": "unit_price",
+          "value": "7500.00"
+        },
+        {
+          "rule_id": "DUP-001",
+          "severity": "error",
+          "line": 2002,
+          "column": null,
+          "value": null
+        },
+        {
+          "rule_id": "DUP-002",
+          "severity": "error",
+          "line": 2003,
+          "column": "order_id",
+          "value": "ORD-001495"
+        }
+      ]
+    },
+    "dirty/orders_missing_column.csv": {
+      "dataset": "orders",
+      "anomalies": [
+        {
+          "rule_id": "SCH-001",
+          "severity": "error",
+          "line": null,
+          "column": "total_amount",
+          "value": null
+        }
+      ]
+    }
+  }
+}

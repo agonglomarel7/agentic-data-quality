@@ -8,8 +8,13 @@ version = "0.1.0"
 description = "Contrôle de qualité de fichiers CSV avec rapport d'anomalies"
 readme = "README.md"
 requires-python = ">=3.12"
-# Dépendances d'exécution ajoutées au fil des étapes (pandas, pydantic, typer, ...)
-dependencies = []
+# Dépendances d'exécution : pydantic valide les contrats, pandas lit les CSV, pyyaml lit les contrats YAML.
+# Les autres (typer, streamlit, jinja2) seront ajoutées aux étapes qui les utilisent.
+dependencies = [
+    "pydantic>=2.7",
+    "pandas>=2.2",
+    "pyyaml>=6",
+]
 
 [project.optional-dependencies]
 dev = [
@@ -17,6 +22,9 @@ dev = [
     "pytest-cov>=5",
     "ruff>=0.6",
     "mypy>=1.11",
+    # Stubs de types pour le mode strict de mypy.
+    "pandas-stubs>=2.2",
+    "types-PyYAML>=6",
 ]
 
 [tool.setuptools.packages.find]

@@ -1,0 +1,16 @@
+# Contrat de la source « produits ».
+name: products
+description: Référentiel produits
+encoding: utf-8
+separator: ","
+key: [product_id]
+columns:
+  - name: product_id
+    type: string
+  - name: label
+    type: string
+  - name: category
+    type: string
+    required: false
+  - name: unit_price
+    type: decimal

@@ -1,0 +1,31 @@
+# Contrat de la source « commandes » (ventes fictives).
+# Un type ne fait que nommer la nature attendue ; la vérification de chaque valeur
+# est faite par les règles de qualité, pas ici.
+name: orders
+description: Commandes de vente
+encoding: utf-8
+separator: ","
+# Clé métier : sert à détecter les doublons (DUP-002).
+key: [order_id]
+columns:
+  - name: order_id
+    type: string
+  - name: order_date
+    type: date
+  - name: customer_id
+    type: string
+  - name: product_id
+    type: string
+  - name: quantity
+    type: integer
+  - name: unit_price
+    type: decimal
+    # Bornes de BUS-006 : hors de cet intervalle, avertissement.
+    min_value: 1.00
+    max_value: 5000.00
+  - name: total_amount
+    type: decimal
+  - name: delivery_date
+    type: date
+    # Facultative : son absence produit un avertissement (MIS-002), pas une erreur.
+    required: false

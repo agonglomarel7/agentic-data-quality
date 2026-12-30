@@ -46,8 +46,11 @@ def test_committed_samples_match_generator(tmp_path: Path) -> None:
     """Les fichiers versionnés doivent rester reproductibles à partir de la graine."""
     generate(tmp_path, seed=42, order_count=2000)
 
+    # La notice README.md n'est pas générée : on ne compare que les fichiers produits.
     committed = sorted(
-        path.relative_to(SAMPLES_DIR) for path in SAMPLES_DIR.rglob("*") if path.is_file()
+        path.relative_to(SAMPLES_DIR)
+        for path in SAMPLES_DIR.rglob("*")
+        if path.is_file() and path.name != "README.md"
     )
     regenerated = sorted(
         path.relative_to(tmp_path) for path in tmp_path.rglob("*") if path.is_file()

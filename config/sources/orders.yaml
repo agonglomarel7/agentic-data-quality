@@ -31,3 +31,20 @@ columns:
     type: date
     # Facultative : son absence produit un avertissement (MIS-002), pas une erreur.
     required: false
+
+# Colonnes à rôle métier : elles activent BUS-001, BUS-002, BUS-003 et BUS-006.
+business:
+  quantity: quantity
+  unit_price: unit_price
+  total: total_amount
+  order_date: order_date
+  delivery_date: delivery_date
+
+# Référentiels : le client doit exister dans customers (BUS-004), le produit dans products (BUS-005).
+references:
+  - column: customer_id
+    source: customers
+    rule_id: BUS-004
+  - column: product_id
+    source: products
+    rule_id: BUS-005

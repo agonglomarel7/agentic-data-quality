@@ -159,6 +159,9 @@ Ces précisions s'appliquent à toutes les règles ; elles évitent de signaler 
 - **Doublons entre fichiers** : `DUP-002` compare la clé métier à l'historique seulement pour les sources dont le contrat active `check_history` (les commandes, en V1). Les référentiels clients et produits ne sont contrôlés qu'à l'intérieur de leur fichier, car ils peuvent être renvoyés en entier chaque jour.
 - **Historique accepté** : seules les clés des fichiers acceptés (aucune erreur) sont mémorisées. Un fichier rejeté n'alimente pas l'historique, afin qu'une correction puisse être renvoyée sans faux doublon.
 - **Premier exemplaire** : dans un fichier, la première occurrence d'une clé n'est jamais signalée ; seules les suivantes le sont.
+- **Rôles métier** : les règles BUS-001 à BUS-003 et BUS-006 ne s'appliquent qu'aux colonnes déclarées dans le bloc `business` du contrat (quantité, prix unitaire, montant total, date de commande, date de livraison). Une règle dont une colonne n'est pas déclarée ou absente du fichier n'est pas exécutée : l'absence de la colonne est déjà signalée par SCH-001.
+- **Référentiels** : BUS-004 et BUS-005 vérifient qu'une valeur existe dans la clé d'une autre source, déclarée dans `references` du contrat. Le référentiel doit être fourni à l'exécution ; à défaut, l'exécution s'arrête avec une erreur explicite plutôt que de signaler à tort toutes les lignes.
+- **Bornes de BUS-006** : bornes incluses (un prix égal à une borne est valide).
 
 ## 6. Parcours utilisateur principaux
 

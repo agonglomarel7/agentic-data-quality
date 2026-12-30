@@ -128,7 +128,9 @@ def test_violation_dict_has_report_fields() -> None:
     assert set(violation.to_dict()) == {"rule_id", "severity", "line", "column", "value", "message"}
 
 
-def test_engine_output_is_deterministic_and_sorted(tmp_path: Path) -> None:
+def test_engine_output_is_deterministic_and_sorted(
+    tmp_path: Path, references: dict[str, frozenset[str]]
+) -> None:
     contracts = load_contracts(REPO_ROOT / "config" / "sources")
     path = tmp_path / "orders.csv"
     path.write_text(
@@ -137,8 +139,8 @@ def test_engine_output_is_deterministic_and_sorted(tmp_path: Path) -> None:
         encoding="utf-8",
     )
     result = ingest_csv(path, contracts["orders"])
-    first = run_rules(result, contracts["orders"])
-    second = run_rules(result, contracts["orders"])
+    first = run_rules(result, contracts["orders"], references=references)
+    second = run_rules(result, contracts["orders"], references=references)
     assert first == second
     assert [v.line for v in first] == sorted(v.line or 0 for v in first)
 
@@ -170,16 +172,18 @@ def actual_tuples(violations: list[Violation]) -> set[tuple[str, Any, Any, Any]]
         ("clean/products.csv", "products"),
     ],
 )
-def test_engine_matches_expected_anomalies(relative: str, source: str) -> None:
+def test_engine_matches_expected_anomalies(
+    relative: str, source: str, references: dict[str, frozenset[str]]
+) -> None:
     contracts = load_contracts(REPO_ROOT / "config" / "sources")
     report = json.loads((SAMPLES / "expected" / "anomalies.json").read_text(encoding="utf-8"))
     result = ingest_csv(SAMPLES / relative, contracts[source])
-    violations = run_rules(result, contracts[source])
+    violations = run_rules(result, contracts[source], references=references)
     assert actual_tuples(violations) == expected_tuples(report, relative)
 
 
-def test_clean_samples_produce_no_scope_violation() -> None:
+def test_clean_samples_produce_no_scope_violation(references: dict[str, frozenset[str]]) -> None:
     contracts = load_contracts(REPO_ROOT / "config" / "sources")
     for source in ("orders", "customers", "products"):
         result: IngestionResult = ingest_csv(SAMPLES / "clean" / f"{source}.csv", contracts[source])
-        assert actual_tuples(run_rules(result, contracts[source])) == set()
+        assert actual_tuples(run_rules(result, contracts[source], references=references)) == set()

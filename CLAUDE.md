@@ -42,6 +42,16 @@ Une tâche n'est terminée que si `ruff check`, `ruff format --check`, `mypy` et
 - Les valeurs affichées dans le HTML sont échappées ; les CSV exportés neutralisent les formules.
 - Pas de dépendance ajoutée sans la mentionner dans le message de commit.
 
+## Permissions et hooks
+
+Configurés dans `.claude/settings.json` (partagé) ; les réglages personnels vont dans `.claude/settings.local.json`, ignoré par Git.
+
+- **Hook PostToolUse** `format_python.py` : après chaque édition d'un fichier Python du projet, `ruff check --fix` puis `ruff format`. Les erreurs non corrigeables remontent à Claude.
+- **Hook PreToolUse** `block_secrets.py` : refuse l'écriture de `.env`, `*.pem`, `*.key`, etc. (sauf `.env.example`), et tout texte qui ressemble à une clé API, un jeton ou un mot de passe en clair.
+- **Permissions** : lecture et tests libres ; `git commit`, `git push`, `git merge`, `git rebase` et `pip install` demandent confirmation ; `git push --force`, `rm -rf`, `sudo` et la lecture de `.env` sont refusés.
+
+Ces hooks sont un filet de sécurité : ils ne remplacent pas la relecture avant commit.
+
 ## Git
 
 - Branche par étape ou par sujet, à partir de `main`. Pas de commit direct sur `main`.

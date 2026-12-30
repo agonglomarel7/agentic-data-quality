@@ -37,7 +37,9 @@ dev = [
 where = ["src"]
 
 [tool.setuptools.package-data]
+# Le template HTML doit être livré avec le paquet, sinon le rapport ne peut pas être généré.
 data_quality = ["py.typed"]
+"data_quality.reporting" = ["templates/*.j2"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

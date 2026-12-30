@@ -156,6 +156,9 @@ Ces précisions s'appliquent à toutes les règles ; elles évitent de signaler 
 - **Jeu de référence** : les fichiers fictifs et la liste des anomalies attendues sont générés et stockés dans `data/samples/`.
 - **SCH-002 contre FMT-002** : `SCH-002` ne porte que sur une valeur qui n'a pas du tout la forme d'un nombre (par exemple `abc` ou `n/a`) dans une colonne `integer` ou `decimal`. Une valeur qui ressemble à un nombre mal écrit (par exemple `12,50` ou `1 000`) relève de `FMT-002`, pas de `SCH-002`.
 - **Colonne facultative absente** : elle ne produit aucune anomalie. Seule une colonne obligatoire absente produit `SCH-001`.
+- **Doublons entre fichiers** : `DUP-002` compare la clé métier à l'historique seulement pour les sources dont le contrat active `check_history` (les commandes, en V1). Les référentiels clients et produits ne sont contrôlés qu'à l'intérieur de leur fichier, car ils peuvent être renvoyés en entier chaque jour.
+- **Historique accepté** : seules les clés des fichiers acceptés (aucune erreur) sont mémorisées. Un fichier rejeté n'alimente pas l'historique, afin qu'une correction puisse être renvoyée sans faux doublon.
+- **Premier exemplaire** : dans un fichier, la première occurrence d'une clé n'est jamais signalée ; seules les suivantes le sont.
 
 ## 6. Parcours utilisateur principaux
 

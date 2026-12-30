@@ -163,6 +163,13 @@ Ces précisions s'appliquent à toutes les règles ; elles évitent de signaler 
 - **Référentiels** : BUS-004 et BUS-005 vérifient qu'une valeur existe dans la clé d'une autre source, déclarée dans `references` du contrat. Le référentiel doit être fourni à l'exécution ; à défaut, l'exécution s'arrête avec une erreur explicite plutôt que de signaler à tort toutes les lignes.
 - **Bornes de BUS-006** : bornes incluses (un prix égal à une borne est valide).
 
+### 5.5 Exécution, rapports et historique
+
+- **Acceptation explicite** : un fichier n'entre dans l'historique des clés que si l'utilisateur le demande (`dq check --accept`) et qu'il n'a aucune erreur. Sans cela, revérifier un fichier déjà accepté le signalerait comme doublon de lui-même.
+- **Rapports** : chaque exécution écrit un dossier `reports/<identifiant>/` contenant `report.json` (sans horodatage, donc reproductible) et `report.html` (échappé, thème clair et sombre).
+- **Journal** : `state/runs.json` garde la date, la source, l'empreinte, le statut et les compteurs de chaque exécution. La commande `dq history` les affiche.
+- **Codes de sortie** : 0 conforme (avertissements compris), 1 au moins une erreur, 2 erreur d'exécution.
+
 ## 6. Parcours utilisateur principaux
 
 1. **Contrôle en CLI** : `dq check <fichier> --source orders` produit le rapport JSON et HTML, puis renvoie le code de sortie.

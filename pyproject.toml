@@ -8,13 +8,19 @@ version = "0.1.0"
 description = "Contrôle de qualité de fichiers CSV avec rapport d'anomalies"
 readme = "README.md"
 requires-python = ">=3.12"
-# Dépendances d'exécution : pydantic valide les contrats, pandas lit les CSV, pyyaml lit les contrats YAML.
-# Les autres (typer, streamlit, jinja2) seront ajoutées aux étapes qui les utilisent.
+# Dépendances d'exécution : pydantic valide les contrats, pandas lit les CSV, pyyaml lit les
+# contrats YAML, typer fournit la CLI, jinja2 produit le rapport HTML. Streamlit viendra à l'étape 11.
 dependencies = [
     "pydantic>=2.7",
     "pandas>=2.2",
     "pyyaml>=6",
+    "typer>=0.12",
+    "jinja2>=3.1",
 ]
+
+[project.scripts]
+# Point d'entrée de la ligne de commande : « dq check », « dq history ».
+dq = "data_quality.cli:main"
 
 [project.optional-dependencies]
 dev = [
@@ -31,7 +37,9 @@ dev = [
 where = ["src"]
 
 [tool.setuptools.package-data]
+# Le template HTML doit être livré avec le paquet, sinon le rapport ne peut pas être généré.
 data_quality = ["py.typed"]
+"data_quality.reporting" = ["templates/*.j2"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
@@ -51,6 +59,10 @@ select = [
     "UP",  # modernisation syntaxique
     "SIM", # simplifications
 ]
+
+[tool.ruff.lint.per-file-ignores]
+# Typer déclare ses options dans les valeurs par défaut des paramètres : c'est sa convention.
+"src/data_quality/cli.py" = ["B008"]
 
 [tool.mypy]
 python_version = "3.12"

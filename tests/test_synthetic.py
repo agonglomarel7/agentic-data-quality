@@ -15,12 +15,16 @@ SAMPLES_DIR = REPO_ROOT / "data" / "samples"
 
 
 def read_rows(path: Path) -> list[dict[str, str]]:
+    """Lit un CSV en lignes de données (l'en-tête est utilisé pour les clés)."""
+    # newline="" laisse le module csv gérer les retours à la ligne des valeurs entre guillemets.
     with path.open(encoding="utf-8", newline="") as handle:
         return list(csv.DictReader(handle))
 
 
 @pytest.fixture(scope="module")
 def generated(tmp_path_factory: pytest.TempPathFactory) -> tuple[Path, dict[str, Any]]:
+    """Génère une seule fois le jeu de 2 000 commandes pour tous les tests du module."""
+    # Un dossier temporaire par module : aucun fichier n'est écrit dans data/samples.
     out_dir = tmp_path_factory.mktemp("samples")
     report = generate(out_dir, seed=42, order_count=2000)
     return out_dir, report
@@ -54,6 +58,7 @@ def test_committed_samples_match_generator(tmp_path: Path) -> None:
 
 
 def test_clean_orders_respect_business_rules(generated: tuple[Path, dict[str, Any]]) -> None:
+    """Vérifie, sur le jeu propre, les invariants que les règles BUS-* doivent faire respecter."""
     out_dir, _ = generated
     customers = {row["customer_id"] for row in read_rows(out_dir / "clean" / "customers.csv")}
     products = {row["product_id"] for row in read_rows(out_dir / "clean" / "products.csv")}

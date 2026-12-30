@@ -32,3 +32,6 @@ output/
 
 # Claude Code : réglages locaux personnels
 .claude/settings.local.json
+
+# Historique et journal des exécutions (état local, non versionné)
+state/

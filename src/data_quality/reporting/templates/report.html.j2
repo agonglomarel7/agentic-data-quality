@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <title>Rapport de qualité : {{ result.file_name }}</title>
+  <style>
+    /* Thème clair par défaut ; le thème sombre suit les préférences du système. */
+    :root { color-scheme: light dark; --bg:#ffffff; --fg:#1f2328; --line:#d0d7de; --err:#cf222e; --warn:#9a6700; --ok:#1a7f37; }
+    @media (prefers-color-scheme: dark) {
+      :root { --bg:#0d1117; --fg:#e6edf3; --line:#30363d; --err:#ff7b72; --warn:#d29922; --ok:#3fb950; }
+    }
+    body { background: var(--bg); color: var(--fg); font-family: system-ui, sans-serif; margin: 2rem; }
+    table { border-collapse: collapse; width: 100%; margin-top: 1rem; }
+    th, td { border: 1px solid var(--line); padding: .4rem .6rem; text-align: left; vertical-align: top; }
+    code { font-family: ui-monospace, monospace; word-break: break-all; }
+    .status-REJECTED { color: var(--err); }
+    .status-PASSED_WITH_WARNINGS { color: var(--warn); }
+    .status-PASSED { color: var(--ok); }
+  </style>
+</head>
+<body>
+  <h1>Rapport de qualité</h1>
+  <p><strong>Fichier :</strong> {{ result.file_name }}<br>
+     <strong>Source :</strong> {{ result.source }}<br>
+     <strong>Empreinte SHA-256 :</strong> <code>{{ result.sha256 }}</code></p>
+
+  <h2 class="status-{{ status }}">Statut : {{ status_label }}</h2>
+  <p>Erreurs : {{ by_severity.error }} · Avertissements : {{ by_severity.warning }}
+     {% if result.accepted %}· <strong>Fichier enregistré dans l'historique</strong>{% endif %}</p>
+
+  <h2>Anomalies par règle</h2>
+  {% if by_rule %}
+  <table>
+    <thead><tr><th>Règle</th><th>Nombre</th></tr></thead>
+    <tbody>
+    {% for rule_id, count in by_rule.items() %}
+      <tr><td>{{ rule_id }}</td><td>{{ count }}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p>Aucune anomalie.</p>
+  {% endif %}
+
+  {% if result.violations %}
+  <h2>Détail des anomalies</h2>
+  <table>
+    <thead>
+      <tr><th>Règle</th><th>Sévérité</th><th>Ligne</th><th>Colonne</th><th>Valeur</th><th>Message</th></tr>
+    </thead>
+    <tbody>
+    {% for v in result.violations %}
+      <tr>
+        <td>{{ v.rule_id }}</td>
+        <td>{{ v.severity }}</td>
+        <td>{{ v.line if v.line is not none else "fichier" }}</td>
+        <td>{{ v.column or "" }}</td>
+        <td><code>{{ v.value if v.value is not none else "" }}</code></td>
+        <td>{{ v.message }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% endif %}
+</body>
+</html>

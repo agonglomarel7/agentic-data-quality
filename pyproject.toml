@@ -1,0 +1,58 @@
+[build-system]
+requires = ["setuptools>=75", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "agentic-data-quality"
+version = "0.1.0"
+description = "Contrôle de qualité de fichiers CSV avec rapport d'anomalies"
+readme = "README.md"
+requires-python = ">=3.12"
+# Dépendances d'exécution ajoutées au fil des étapes (pandas, pydantic, typer, ...)
+dependencies = []
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8",
+    "pytest-cov>=5",
+    "ruff>=0.6",
+    "mypy>=1.11",
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+data_quality = ["py.typed"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra --strict-markers"
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = [
+    "E",   # erreurs pycodestyle
+    "F",   # pyflakes
+    "I",   # tri des imports
+    "B",   # bugbear
+    "UP",  # modernisation syntaxique
+    "SIM", # simplifications
+]
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+files = ["src", "tests"]
+
+[tool.coverage.run]
+source = ["data_quality"]
+branch = true
+
+[tool.coverage.report]
+fail_under = 85
+show_missing = true

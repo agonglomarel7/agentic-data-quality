@@ -61,6 +61,9 @@ class SourceContract(BaseModel):
     separator: str = Field(default=",", min_length=1, max_length=1)
     # Colonnes formant la clé métier, utilisée par les doublons (DUP-002).
     key: list[str] = Field(default_factory=list)
+    # Si vrai, DUP-002 compare aussi la clé à l'historique des fichiers acceptés.
+    # Désactivé par défaut : un référentiel renvoyé en entier serait sinon rejeté chaque jour.
+    check_history: bool = False
     columns: list[ColumnSpec] = Field(min_length=1)
 
     @field_validator("encoding")

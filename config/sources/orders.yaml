@@ -7,6 +7,8 @@ encoding: utf-8
 separator: ","
 # Clé métier : sert à détecter les doublons (DUP-002).
 key: [order_id]
+# Comparer aussi les clés aux fichiers précédemment acceptés (doublons entre jours).
+check_history: true
 columns:
   - name: order_id
     type: string

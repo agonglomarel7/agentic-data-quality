@@ -7,6 +7,7 @@ cahier des charges (section 5.3).
 
 from __future__ import annotations
 
+from collections.abc import Sequence
 from dataclasses import dataclass
 from typing import Any, Final, Literal
 
@@ -68,3 +69,15 @@ def data_line(index: Any) -> int:
     L'index 0 correspond à la ligne 2 : la ligne 1 est l'en-tête.
     """
     return int(index) + 2
+
+
+# Séparateur de champs dans une clé composite : caractère de contrôle, absent des CSV usuels.
+KEY_SEPARATOR: Final = "\x1f"
+
+
+def encode_key(values: Sequence[str]) -> str:
+    """Encode les valeurs d'une clé métier en une chaîne comparable.
+
+    Les espaces de début et de fin sont ignorés : « ORD-1 » et « ORD-1 » sont la même clé.
+    """
+    return KEY_SEPARATOR.join(value.strip() for value in values)

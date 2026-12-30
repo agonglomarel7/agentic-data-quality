@@ -6,22 +6,49 @@ stable : deux exécutions sur les mêmes données donnent exactement la même li
 
 from __future__ import annotations
 
+from collections.abc import Collection
+
 from data_quality.ingestion import IngestionResult
 from data_quality.models import SourceContract
 from data_quality.rules.base import Violation
+from data_quality.rules.duplicates import (
+    check_exact_duplicates,
+    check_history_duplicates,
+    check_key_duplicates,
+)
+from data_quality.rules.format import check_dates, check_emails, check_number_format
 from data_quality.rules.missing import check_missing
 from data_quality.rules.schema import check_structure, check_types
 
 
-def run_rules(result: IngestionResult, contract: SourceContract) -> list[Violation]:
+def run_rules(
+    result: IngestionResult,
+    contract: SourceContract,
+    known_keys: Collection[str] | None = None,
+) -> list[Violation]:
     """Exécute les règles disponibles et renvoie les anomalies triées.
 
-    Les règles à venir (FMT, DUP, BUS) s'ajouteront ici, sans changer l'appelant.
+    ``known_keys`` contient les clés déjà présentes dans l'historique des fichiers
+    acceptés ; sans lui, DUP-002 ne compare pas à l'historique.
+    Les règles BUS-* s'ajouteront ici à l'étape 8, sans changer l'appelant.
     """
+    frame = result.frame
+
+    # Les doublons sont enchaînés : une ligne déjà signalée n'est pas signalée une seconde fois.
+    exact, exact_rows = check_exact_duplicates(frame)
+    in_file, in_file_rows = check_key_duplicates(frame, contract, skip=exact_rows)
+    history = check_history_duplicates(frame, contract, known_keys, skip=exact_rows | in_file_rows)
+
     violations = [
         *check_structure(result.missing_columns, contract),
-        *check_types(result.frame, contract),
-        *check_missing(result.frame, contract),
+        *check_types(frame, contract),
+        *check_missing(frame, contract),
+        *check_dates(frame, contract),
+        *check_number_format(frame, contract),
+        *check_emails(frame, contract),
+        *exact,
+        *in_file,
+        *history,
     ]
     # Tri par ligne (anomalies de fichier en premier), puis règle, puis colonne.
     return sorted(violations, key=lambda v: (v.line or 0, v.rule_id, v.column or ""))
